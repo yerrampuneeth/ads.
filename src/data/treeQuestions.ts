@@ -6,6 +6,108 @@ export const TREE_QUESTIONS: LabQuestion[] = [
     title: 'Binary Tree Operations',
     operations: [
       {
+        id: 'bt-all',
+        label: 'All Operations Combined',
+        filename: 'bt_all_operations.c',
+        code: String.raw`
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+struct Node *createNode(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+/* Insert at the first available position (level order). */
+struct Node *insert(struct Node *root, int value) {
+    struct Node *queue[1000];
+    int front = 0, rear = 0;
+
+    struct Node *newNode = createNode(value);
+    if (root == NULL)
+        return newNode;
+
+    queue[rear++] = root;
+    while (front < rear) {
+        struct Node *current = queue[front++];
+
+        if (current->left == NULL) {
+            current->left = newNode;
+            return root;
+        } else {
+            queue[rear++] = current->left;
+        }
+
+        if (current->right == NULL) {
+            current->right = newNode;
+            return root;
+        } else {
+            queue[rear++] = current->right;
+        }
+    }
+    return root;
+}
+
+void inorder(struct Node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
+}
+
+void preorder(struct Node *root) {
+    if (root != NULL) {
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+
+void postorder(struct Node *root) {
+    if (root != NULL) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
+    }
+}
+
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
+
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
+    }
+
+    printf("\nInorder traversal: ");
+    inorder(root);
+    printf("\nPreorder traversal: ");
+    preorder(root);
+    printf("\nPostorder traversal: ");
+    postorder(root);
+    printf("\n");
+    return 0;
+}
+`.trim(),
+      },
+      {
         id: 'bt-creation',
         label: 'Creation',
         filename: 'bt_creation.c',
@@ -18,32 +120,35 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *createNode(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
 }
 
-struct Node* createTree() {
-    int val;
+struct Node *createTree(void) {
+    int value;
     printf("Enter node value (-1 for NULL): ");
-    scanf("%d", &val);
+    scanf("%d", &value);
 
-    if (val == -1)
+    if (value == -1)
         return NULL;
 
-    struct Node* root = createNode(val);
-    printf("Enter left child of %d:\n", val);
+    struct Node *root = createNode(value);
+    printf("Enter left child of %d:\n", value);
     root->left = createTree();
-    printf("Enter right child of %d:\n", val);
+    printf("Enter right child of %d:\n", value);
     root->right = createTree();
-
     return root;
 }
 
-int main() {
-    struct Node* root = createTree();
+int main(void) {
+    struct Node *root = createTree();
 
     if (root != NULL)
         printf("\nBinary Tree created successfully. Root = %d\n", root->data);
@@ -67,77 +172,77 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *createNode(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    struct Node* newNode = createNode(val);
+/* Insert at the first available position (level order). */
+struct Node *insert(struct Node *root, int value) {
+    struct Node *queue[1000];
+    int front = 0, rear = 0;
+
+    struct Node *newNode = createNode(value);
     if (root == NULL)
         return newNode;
 
-    struct Node* queue[100];
-    int front = 0, rear = 0;
     queue[rear++] = root;
-
     while (front < rear) {
-        struct Node* temp = queue[front++];
+        struct Node *current = queue[front++];
 
-        if (temp->left == NULL) {
-            temp->left = newNode;
+        if (current->left == NULL) {
+            current->left = newNode;
             return root;
         } else {
-            queue[rear++] = temp->left;
+            queue[rear++] = current->left;
         }
 
-        if (temp->right == NULL) {
-            temp->right = newNode;
+        if (current->right == NULL) {
+            current->right = newNode;
             return root;
         } else {
-            queue[rear++] = temp->right;
+            queue[rear++] = current->right;
         }
     }
     return root;
 }
 
-void levelOrder(struct Node* root) {
-    if (root == NULL)
-        return;
-
-    struct Node* queue[100];
+void levelOrder(struct Node *root) {
+    struct Node *queue[1000];
     int front = 0, rear = 0;
-    queue[rear++] = root;
+    if (root == NULL) return;
 
+    queue[rear++] = root;
     while (front < rear) {
-        struct Node* temp = queue[front++];
-        printf("%d ", temp->data);
-        if (temp->left != NULL)
-            queue[rear++] = temp->left;
-        if (temp->right != NULL)
-            queue[rear++] = temp->right;
+        struct Node *current = queue[front++];
+        printf("%d ", current->data);
+        if (current->left != NULL) queue[rear++] = current->left;
+        if (current->right != NULL) queue[rear++] = current->right;
     }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
-    printf("Enter number of nodes to insert: ");
+    printf("Enter number of nodes: ");
     scanf("%d", &n);
 
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Binary Tree (Level Order): ");
+    printf("\nBinary Tree (level order): ");
     levelOrder(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -155,43 +260,71 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *createNode(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
 }
 
-struct Node* createTree() {
-    int val;
-    printf("Enter value (-1 for NULL): ");
-    scanf("%d", &val);
-    if (val == -1)
-        return NULL;
+/* Insert at the first available position (level order). */
+struct Node *insert(struct Node *root, int value) {
+    struct Node *queue[1000];
+    int front = 0, rear = 0;
 
-    struct Node* root = createNode(val);
-    printf("Left child of %d:\n", val);
-    root->left = createTree();
-    printf("Right child of %d:\n", val);
-    root->right = createTree();
+    struct Node *newNode = createNode(value);
+    if (root == NULL)
+        return newNode;
+
+    queue[rear++] = root;
+    while (front < rear) {
+        struct Node *current = queue[front++];
+
+        if (current->left == NULL) {
+            current->left = newNode;
+            return root;
+        } else {
+            queue[rear++] = current->left;
+        }
+
+        if (current->right == NULL) {
+            current->right = newNode;
+            return root;
+        } else {
+            queue[rear++] = current->right;
+        }
+    }
     return root;
 }
 
-void inorder(struct Node* root) {
-    if (root == NULL)
-        return;
-    inorder(root->left);
-    printf("%d ", root->data);
-    inorder(root->right);
+void inorder(struct Node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
 }
 
-int main() {
-    struct Node* root = createTree();
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
-    printf("\nInorder Traversal: ");
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
+    }
+
+    printf("\nInorder traversal: ");
     inorder(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -209,43 +342,71 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *createNode(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
 }
 
-struct Node* createTree() {
-    int val;
-    printf("Enter value (-1 for NULL): ");
-    scanf("%d", &val);
-    if (val == -1)
-        return NULL;
+/* Insert at the first available position (level order). */
+struct Node *insert(struct Node *root, int value) {
+    struct Node *queue[1000];
+    int front = 0, rear = 0;
 
-    struct Node* root = createNode(val);
-    printf("Left child of %d:\n", val);
-    root->left = createTree();
-    printf("Right child of %d:\n", val);
-    root->right = createTree();
+    struct Node *newNode = createNode(value);
+    if (root == NULL)
+        return newNode;
+
+    queue[rear++] = root;
+    while (front < rear) {
+        struct Node *current = queue[front++];
+
+        if (current->left == NULL) {
+            current->left = newNode;
+            return root;
+        } else {
+            queue[rear++] = current->left;
+        }
+
+        if (current->right == NULL) {
+            current->right = newNode;
+            return root;
+        } else {
+            queue[rear++] = current->right;
+        }
+    }
     return root;
 }
 
-void preorder(struct Node* root) {
-    if (root == NULL)
-        return;
-    printf("%d ", root->data);
-    preorder(root->left);
-    preorder(root->right);
+void preorder(struct Node *root) {
+    if (root != NULL) {
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
 }
 
-int main() {
-    struct Node* root = createTree();
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
-    printf("\nPreorder Traversal: ");
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
+    }
+
+    printf("\nPreorder traversal: ");
     preorder(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -263,169 +424,72 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *createNode(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
 }
 
-struct Node* createTree() {
-    int val;
-    printf("Enter value (-1 for NULL): ");
-    scanf("%d", &val);
-    if (val == -1)
-        return NULL;
+/* Insert at the first available position (level order). */
+struct Node *insert(struct Node *root, int value) {
+    struct Node *queue[1000];
+    int front = 0, rear = 0;
 
-    struct Node* root = createNode(val);
-    printf("Left child of %d:\n", val);
-    root->left = createTree();
-    printf("Right child of %d:\n", val);
-    root->right = createTree();
-    return root;
-}
-
-void postorder(struct Node* root) {
-    if (root == NULL)
-        return;
-    postorder(root->left);
-    postorder(root->right);
-    printf("%d ", root->data);
-}
-
-int main() {
-    struct Node* root = createTree();
-
-    printf("\nPostorder Traversal: ");
-    postorder(root);
-    printf("\n");
-
-    return 0;
-}
-`.trim(),
-      },
-      {
-        id: 'bt-all',
-        label: 'All Operations Combined',
-        filename: 'bt_all_operations.c',
-        code: String.raw`
-#include <stdio.h>
-#include <stdlib.h>
-
-struct Node {
-    int data;
-    struct Node *left, *right;
-};
-
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
-}
-
-struct Node* createTree() {
-    int val;
-    printf("Enter value (-1 for NULL): ");
-    scanf("%d", &val);
-    if (val == -1)
-        return NULL;
-
-    struct Node* root = createNode(val);
-    printf("Left child of %d:\n", val);
-    root->left = createTree();
-    printf("Right child of %d:\n", val);
-    root->right = createTree();
-    return root;
-}
-
-struct Node* insert(struct Node* root, int val) {
-    struct Node* newNode = createNode(val);
+    struct Node *newNode = createNode(value);
     if (root == NULL)
         return newNode;
 
-    struct Node* queue[100];
-    int front = 0, rear = 0;
     queue[rear++] = root;
-
     while (front < rear) {
-        struct Node* temp = queue[front++];
-        if (temp->left == NULL) {
-            temp->left = newNode;
+        struct Node *current = queue[front++];
+
+        if (current->left == NULL) {
+            current->left = newNode;
             return root;
         } else {
-            queue[rear++] = temp->left;
+            queue[rear++] = current->left;
         }
-        if (temp->right == NULL) {
-            temp->right = newNode;
+
+        if (current->right == NULL) {
+            current->right = newNode;
             return root;
         } else {
-            queue[rear++] = temp->right;
+            queue[rear++] = current->right;
         }
     }
     return root;
 }
 
-void inorder(struct Node* root) {
-    if (root == NULL) return;
-    inorder(root->left);
-    printf("%d ", root->data);
-    inorder(root->right);
-}
-
-void preorder(struct Node* root) {
-    if (root == NULL) return;
-    printf("%d ", root->data);
-    preorder(root->left);
-    preorder(root->right);
-}
-
-void postorder(struct Node* root) {
-    if (root == NULL) return;
-    postorder(root->left);
-    postorder(root->right);
-    printf("%d ", root->data);
-}
-
-int main() {
-    struct Node* root = NULL;
-    int choice, val;
-
-    while (1) {
-        printf("\n1. Create Tree\n2. Insert Node\n3. Inorder\n4. Preorder\n5. Postorder\n6. Exit\n");
-        printf("Enter choice: ");
-        scanf("%d", &choice);
-
-        switch (choice) {
-            case 1:
-                root = createTree();
-                break;
-            case 2:
-                printf("Enter value to insert: ");
-                scanf("%d", &val);
-                root = insert(root, val);
-                break;
-            case 3:
-                printf("Inorder: ");
-                inorder(root);
-                printf("\n");
-                break;
-            case 4:
-                printf("Preorder: ");
-                preorder(root);
-                printf("\n");
-                break;
-            case 5:
-                printf("Postorder: ");
-                postorder(root);
-                printf("\n");
-                break;
-            case 6:
-                return 0;
-            default:
-                printf("Invalid choice\n");
-        }
+void postorder(struct Node *root) {
+    if (root != NULL) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
     }
+}
+
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
+
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
+    }
+
+    printf("\nPostorder traversal: ");
+    postorder(root);
+    printf("\n");
+    return 0;
 }
 `.trim(),
       },
@@ -435,6 +499,127 @@ int main() {
     id: 2,
     title: 'Binary Search Tree Traversal Without Recursion',
     operations: [
+      {
+        id: 'bst-iter-all',
+        label: 'All Traversals Combined',
+        filename: 'bst_all_iterative_traversals.c',
+        code: String.raw`
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
+}
+
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
+    return root;
+}
+
+void inorderIterative(struct Node *root) {
+    struct Node *stack[1000];
+    int top = -1;
+    struct Node *current = root;
+
+    while (current != NULL || top != -1) {
+        while (current != NULL) {
+            stack[++top] = current;
+            current = current->left;
+        }
+        current = stack[top--];
+        printf("%d ", current->data);
+        current = current->right;
+    }
+}
+
+void preorderIterative(struct Node *root) {
+    struct Node *stack[1000];
+    int top = -1;
+    if (root == NULL) return;
+    stack[++top] = root;
+
+    while (top != -1) {
+        struct Node *current = stack[top--];
+        printf("%d ", current->data);
+        if (current->right) stack[++top] = current->right;
+        if (current->left) stack[++top] = current->left;
+    }
+}
+
+void postorderIterative(struct Node *root) {
+    struct Node *s1[1000], *s2[1000];
+    int top1 = -1, top2 = -1;
+    if (root == NULL) return;
+    s1[++top1] = root;
+
+    while (top1 != -1) {
+        struct Node *current = s1[top1--];
+        s2[++top2] = current;
+        if (current->left) s1[++top1] = current->left;
+        if (current->right) s1[++top1] = current->right;
+    }
+    while (top2 != -1)
+        printf("%d ", s2[top2--]->data);
+}
+
+void spiralOrder(struct Node *root) {
+    struct Node *stack1[1000], *stack2[1000];
+    int top1 = -1, top2 = -1;
+    if (root == NULL) return;
+    stack1[++top1] = root;
+
+    /* Alternate direction at each level. */
+    while (top1 != -1 || top2 != -1) {
+        while (top1 != -1) {
+            struct Node *node = stack1[top1--];
+            printf("%d ", node->data);
+            if (node->left) stack2[++top2] = node->left;
+            if (node->right) stack2[++top2] = node->right;
+        }
+        while (top2 != -1) {
+            struct Node *node = stack2[top2--];
+            printf("%d ", node->data);
+            if (node->right) stack1[++top1] = node->right;
+            if (node->left) stack1[++top1] = node->left;
+        }
+    }
+}
+
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
+
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
+    }
+
+    printf("\nInorder (non-recursive): ");
+    inorderIterative(root);
+    printf("\nPreorder (non-recursive): ");
+    preorderIterative(root);
+    printf("\nPostorder (non-recursive): ");
+    postorderIterative(root);
+    printf("\nSpiral order: ");
+    spiralOrder(root);
+    printf("\n");
+    return 0;
+}
+`.trim(),
+      },
       {
         id: 'bst-iter-inorder',
         label: 'Inorder',
@@ -448,56 +633,51 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
     return root;
 }
 
-void inorderIterative(struct Node* root) {
-    struct Node* stack[100];
+void inorderIterative(struct Node *root) {
+    struct Node *stack[1000];
     int top = -1;
-    struct Node* curr = root;
+    struct Node *current = root;
 
-    while (curr != NULL || top != -1) {
-        while (curr != NULL) {
-            stack[++top] = curr;
-            curr = curr->left;
+    while (current != NULL || top != -1) {
+        while (current != NULL) {
+            stack[++top] = current;
+            current = current->left;
         }
-        curr = stack[top--];
-        printf("%d ", curr->data);
-        curr = curr->right;
+        current = stack[top--];
+        printf("%d ", current->data);
+        current = current->right;
     }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
     printf("Enter number of nodes: ");
     scanf("%d", &n);
-
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Iterative Inorder Traversal: ");
+    printf("\nInorder (non-recursive): ");
     inorderIterative(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -515,59 +695,49 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
     return root;
 }
 
-void preorderIterative(struct Node* root) {
-    if (root == NULL)
-        return;
-
-    struct Node* stack[100];
+void preorderIterative(struct Node *root) {
+    struct Node *stack[1000];
     int top = -1;
+    if (root == NULL) return;
     stack[++top] = root;
 
     while (top != -1) {
-        struct Node* curr = stack[top--];
-        printf("%d ", curr->data);
-
-        if (curr->right != NULL)
-            stack[++top] = curr->right;
-        if (curr->left != NULL)
-            stack[++top] = curr->left;
+        struct Node *current = stack[top--];
+        printf("%d ", current->data);
+        if (current->right) stack[++top] = current->right;
+        if (current->left) stack[++top] = current->left;
     }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
     printf("Enter number of nodes: ");
     scanf("%d", &n);
-
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Iterative Preorder Traversal: ");
+    printf("\nPreorder (non-recursive): ");
     preorderIterative(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -585,63 +755,51 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
     return root;
 }
 
-void postorderIterative(struct Node* root) {
-    if (root == NULL)
-        return;
-
-    struct Node *s1[100], *s2[100];
+void postorderIterative(struct Node *root) {
+    struct Node *s1[1000], *s2[1000];
     int top1 = -1, top2 = -1;
+    if (root == NULL) return;
     s1[++top1] = root;
 
     while (top1 != -1) {
-        struct Node* curr = s1[top1--];
-        s2[++top2] = curr;
-
-        if (curr->left != NULL)
-            s1[++top1] = curr->left;
-        if (curr->right != NULL)
-            s1[++top1] = curr->right;
+        struct Node *current = s1[top1--];
+        s2[++top2] = current;
+        if (current->left) s1[++top1] = current->left;
+        if (current->right) s1[++top1] = current->right;
     }
-
-    while (top2 != -1) {
+    while (top2 != -1)
         printf("%d ", s2[top2--]->data);
-    }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
     printf("Enter number of nodes: ");
     scanf("%d", &n);
-
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Iterative Postorder Traversal: ");
+    printf("\nPostorder (non-recursive): ");
     postorderIterative(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -659,215 +817,59 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
     return root;
 }
 
-void spiralOrder(struct Node* root) {
-    if (root == NULL)
-        return;
-
-    struct Node *s1[100], *s2[100];
+void spiralOrder(struct Node *root) {
+    struct Node *stack1[1000], *stack2[1000];
     int top1 = -1, top2 = -1;
-    s1[++top1] = root;
+    if (root == NULL) return;
+    stack1[++top1] = root;
 
+    /* Alternate direction at each level. */
     while (top1 != -1 || top2 != -1) {
         while (top1 != -1) {
-            struct Node* temp = s1[top1--];
-            printf("%d ", temp->data);
-            if (temp->left != NULL)
-                s2[++top2] = temp->left;
-            if (temp->right != NULL)
-                s2[++top2] = temp->right;
+            struct Node *node = stack1[top1--];
+            printf("%d ", node->data);
+            if (node->left) stack2[++top2] = node->left;
+            if (node->right) stack2[++top2] = node->right;
         }
         while (top2 != -1) {
-            struct Node* temp = s2[top2--];
-            printf("%d ", temp->data);
-            if (temp->right != NULL)
-                s1[++top1] = temp->right;
-            if (temp->left != NULL)
-                s1[++top1] = temp->left;
+            struct Node *node = stack2[top2--];
+            printf("%d ", node->data);
+            if (node->right) stack1[++top1] = node->right;
+            if (node->left) stack1[++top1] = node->left;
         }
     }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
     printf("Enter number of nodes: ");
     scanf("%d", &n);
-
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Spiral Order Traversal: ");
+    printf("\nSpiral order: ");
     spiralOrder(root);
     printf("\n");
-
     return 0;
-}
-`.trim(),
-      },
-      {
-        id: 'bst-iter-all',
-        label: 'All Traversals Combined',
-        filename: 'bst_all_iterative_traversals.c',
-        code: String.raw`
-#include <stdio.h>
-#include <stdlib.h>
-
-struct Node {
-    int data;
-    struct Node *left, *right;
-};
-
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
-}
-
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
-    return root;
-}
-
-void inorder(struct Node* root) {
-    struct Node* stack[100];
-    int top = -1;
-    struct Node* curr = root;
-
-    while (curr != NULL || top != -1) {
-        while (curr != NULL) {
-            stack[++top] = curr;
-            curr = curr->left;
-        }
-        curr = stack[top--];
-        printf("%d ", curr->data);
-        curr = curr->right;
-    }
-}
-
-void preorder(struct Node* root) {
-    if (root == NULL) return;
-    struct Node* stack[100];
-    int top = -1;
-    stack[++top] = root;
-
-    while (top != -1) {
-        struct Node* curr = stack[top--];
-        printf("%d ", curr->data);
-        if (curr->right != NULL) stack[++top] = curr->right;
-        if (curr->left != NULL) stack[++top] = curr->left;
-    }
-}
-
-void postorder(struct Node* root) {
-    if (root == NULL) return;
-    struct Node *s1[100], *s2[100];
-    int top1 = -1, top2 = -1;
-    s1[++top1] = root;
-
-    while (top1 != -1) {
-        struct Node* curr = s1[top1--];
-        s2[++top2] = curr;
-        if (curr->left != NULL) s1[++top1] = curr->left;
-        if (curr->right != NULL) s1[++top1] = curr->right;
-    }
-    while (top2 != -1) {
-        printf("%d ", s2[top2--]->data);
-    }
-}
-
-void spiralOrder(struct Node* root) {
-    if (root == NULL) return;
-    struct Node *s1[100], *s2[100];
-    int top1 = -1, top2 = -1;
-    s1[++top1] = root;
-
-    while (top1 != -1 || top2 != -1) {
-        while (top1 != -1) {
-            struct Node* temp = s1[top1--];
-            printf("%d ", temp->data);
-            if (temp->left != NULL) s2[++top2] = temp->left;
-            if (temp->right != NULL) s2[++top2] = temp->right;
-        }
-        while (top2 != -1) {
-            struct Node* temp = s2[top2--];
-            printf("%d ", temp->data);
-            if (temp->right != NULL) s1[++top1] = temp->right;
-            if (temp->left != NULL) s1[++top1] = temp->left;
-        }
-    }
-}
-
-int main() {
-    struct Node* root = NULL;
-    int n, val, choice;
-
-    printf("Enter number of nodes to build BST: ");
-    scanf("%d", &n);
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
-    }
-
-    while (1) {
-        printf("\n1. Inorder\n2. Preorder\n3. Postorder\n4. Spiral Order\n5. Exit\n");
-        printf("Enter choice: ");
-        scanf("%d", &choice);
-
-        switch (choice) {
-            case 1:
-                printf("Inorder: ");
-                inorder(root);
-                printf("\n");
-                break;
-            case 2:
-                printf("Preorder: ");
-                preorder(root);
-                printf("\n");
-                break;
-            case 3:
-                printf("Postorder: ");
-                postorder(root);
-                printf("\n");
-                break;
-            case 4:
-                printf("Spiral Order: ");
-                spiralOrder(root);
-                printf("\n");
-                break;
-            case 5:
-                return 0;
-            default:
-                printf("Invalid choice\n");
-        }
-    }
 }
 `.trim(),
       },
@@ -877,6 +879,110 @@ int main() {
     id: 3,
     title: 'Binary Search Tree Operations',
     operations: [
+      {
+        id: 'bst-all',
+        label: 'All Operations Combined',
+        filename: 'bst_all_operations.c',
+        code: String.raw`
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
+}
+
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
+    else printf("Duplicate value ignored.\n");
+    return root;
+}
+
+struct Node *minimumNode(struct Node *root) {
+    while (root != NULL && root->left != NULL)
+        root = root->left;
+    return root;
+}
+
+struct Node *deleteNode(struct Node *root, int key) {
+    if (root == NULL) return NULL;
+
+    if (key < root->data)
+        root->left = deleteNode(root->left, key);
+    else if (key > root->data)
+        root->right = deleteNode(root->right, key);
+    else {
+        if (root->left == NULL) {
+            struct Node *temp = root->right;
+            free(root);
+            return temp;
+        } else if (root->right == NULL) {
+            struct Node *temp = root->left;
+            free(root);
+            return temp;
+        }
+
+        /* Replace with inorder successor. */
+        struct Node *temp = minimumNode(root->right);
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data);
+    }
+    return root;
+}
+
+void inorder(struct Node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
+}
+
+int main(void) {
+    struct Node *root = NULL;
+    int choice, value;
+
+    do {
+        printf("\n1.Insert  2.Delete  3.Display inorder  4.Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                printf("Enter value: ");
+                scanf("%d", &value);
+                root = insert(root, value);
+                break;
+            case 2:
+                printf("Enter value to delete: ");
+                scanf("%d", &value);
+                root = deleteNode(root, value);
+                break;
+            case 3:
+                printf("BST inorder: ");
+                inorder(root);
+                printf("\n");
+                break;
+            case 4:
+                break;
+            default:
+                printf("Invalid choice.\n");
+        }
+    } while (choice != 4);
+
+    return 0;
+}
+`.trim(),
+      },
       {
         id: 'bst-creation',
         label: 'Creation',
@@ -890,48 +996,44 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
+    else printf("Duplicate value ignored.\n");
     return root;
 }
 
-void inorder(struct Node* root) {
-    if (root == NULL)
-        return;
-    inorder(root->left);
-    printf("%d ", root->data);
-    inorder(root->right);
+void inorder(struct Node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
     printf("Enter number of nodes: ");
     scanf("%d", &n);
-
-    printf("Enter %d elements:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("BST created (Inorder): ");
+    printf("BST inorder: ");
     inorder(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -949,51 +1051,48 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
+    else printf("Duplicate value ignored.\n");
     return root;
 }
 
-void inorder(struct Node* root) {
-    if (root == NULL)
-        return;
-    inorder(root->left);
-    printf("%d ", root->data);
-    inorder(root->right);
+void inorder(struct Node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
     printf("Enter initial number of nodes: ");
     scanf("%d", &n);
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
     printf("Enter value to insert: ");
-    scanf("%d", &val);
-    root = insert(root, val);
+    scanf("%d", &value);
+    root = insert(root, value);
 
-    printf("BST after insertion (Inorder): ");
+    printf("BST inorder: ");
     inorder(root);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -1011,195 +1110,81 @@ struct Node {
     struct Node *left, *right;
 };
 
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
+struct Node *newNode(int value) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
 }
 
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL) return newNode(value);
+    if (value < root->data) root->left = insert(root->left, value);
+    else if (value > root->data) root->right = insert(root->right, value);
+    else printf("Duplicate value ignored.\n");
     return root;
 }
 
-struct Node* findMin(struct Node* root) {
-    while (root->left != NULL)
+struct Node *minimumNode(struct Node *root) {
+    while (root != NULL && root->left != NULL)
         root = root->left;
     return root;
 }
 
-struct Node* deleteNode(struct Node* root, int key) {
-    if (root == NULL)
-        return NULL;
+struct Node *deleteNode(struct Node *root, int key) {
+    if (root == NULL) return NULL;
 
-    if (key < root->data) {
+    if (key < root->data)
         root->left = deleteNode(root->left, key);
-    } else if (key > root->data) {
+    else if (key > root->data)
         root->right = deleteNode(root->right, key);
-    } else {
+    else {
         if (root->left == NULL) {
-            struct Node* temp = root->right;
+            struct Node *temp = root->right;
             free(root);
             return temp;
         } else if (root->right == NULL) {
-            struct Node* temp = root->left;
+            struct Node *temp = root->left;
             free(root);
             return temp;
         }
-        struct Node* temp = findMin(root->right);
+
+        /* Replace with inorder successor. */
+        struct Node *temp = minimumNode(root->right);
         root->data = temp->data;
         root->right = deleteNode(root->right, temp->data);
     }
     return root;
 }
 
-void inorder(struct Node* root) {
-    if (root == NULL)
-        return;
-    inorder(root->left);
-    printf("%d ", root->data);
-    inorder(root->right);
+void inorder(struct Node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
 }
 
-int main() {
-    struct Node* root = NULL;
-    int n, val, key;
+int main(void) {
+    struct Node *root = NULL;
+    int n, value, i;
 
     printf("Enter number of nodes: ");
     scanf("%d", &n);
-    printf("Enter %d values:\n", n);
-    for (int i = 0; i < n; i++) {
-        scanf("%d", &val);
-        root = insert(root, val);
+    for (i = 0; i < n; i++) {
+        printf("Enter value: ");
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Enter key to delete: ");
-    scanf("%d", &key);
-    root = deleteNode(root, key);
+    printf("Enter value to delete: ");
+    scanf("%d", &value);
+    root = deleteNode(root, value);
 
-    printf("BST after deletion (Inorder): ");
+    printf("BST inorder: ");
     inorder(root);
     printf("\n");
-
     return 0;
-}
-`.trim(),
-      },
-      {
-        id: 'bst-all',
-        label: 'All Operations Combined',
-        filename: 'bst_all_operations.c',
-        code: String.raw`
-#include <stdio.h>
-#include <stdlib.h>
-
-struct Node {
-    int data;
-    struct Node *left, *right;
-};
-
-struct Node* createNode(int val) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = val;
-    n->left = n->right = NULL;
-    return n;
-}
-
-struct Node* insert(struct Node* root, int val) {
-    if (root == NULL)
-        return createNode(val);
-    if (val < root->data)
-        root->left = insert(root->left, val);
-    else if (val > root->data)
-        root->right = insert(root->right, val);
-    return root;
-}
-
-struct Node* findMin(struct Node* root) {
-    while (root->left != NULL)
-        root = root->left;
-    return root;
-}
-
-struct Node* deleteNode(struct Node* root, int key) {
-    if (root == NULL)
-        return NULL;
-
-    if (key < root->data) {
-        root->left = deleteNode(root->left, key);
-    } else if (key > root->data) {
-        root->right = deleteNode(root->right, key);
-    } else {
-        if (root->left == NULL) {
-            struct Node* temp = root->right;
-            free(root);
-            return temp;
-        } else if (root->right == NULL) {
-            struct Node* temp = root->left;
-            free(root);
-            return temp;
-        }
-        struct Node* temp = findMin(root->right);
-        root->data = temp->data;
-        root->right = deleteNode(root->right, temp->data);
-    }
-    return root;
-}
-
-void inorder(struct Node* root) {
-    if (root == NULL) return;
-    inorder(root->left);
-    printf("%d ", root->data);
-    inorder(root->right);
-}
-
-int main() {
-    struct Node* root = NULL;
-    int choice, n, val;
-
-    while (1) {
-        printf("\n1. Create BST\n2. Insert\n3. Delete\n4. Display (Inorder)\n5. Exit\n");
-        printf("Enter choice: ");
-        scanf("%d", &choice);
-
-        switch (choice) {
-            case 1:
-                root = NULL;
-                printf("Enter number of nodes: ");
-                scanf("%d", &n);
-                printf("Enter %d values:\n", n);
-                for (int i = 0; i < n; i++) {
-                    scanf("%d", &val);
-                    root = insert(root, val);
-                }
-                break;
-            case 2:
-                printf("Enter value to insert: ");
-                scanf("%d", &val);
-                root = insert(root, val);
-                break;
-            case 3:
-                printf("Enter value to delete: ");
-                scanf("%d", &val);
-                root = deleteNode(root, val);
-                break;
-            case 4:
-                printf("BST (Inorder): ");
-                inorder(root);
-                printf("\n");
-                break;
-            case 5:
-                return 0;
-            default:
-                printf("Invalid choice\n");
-        }
-    }
 }
 `.trim(),
       },

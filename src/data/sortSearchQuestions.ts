@@ -12,56 +12,44 @@ export const SORT_SEARCH_QUESTIONS: LabQuestion[] = [
         code: String.raw`
 #include <stdio.h>
 
-void swap(int *a, int *b) {
-    int temp = *a;
-    *a = *b;
-    *b = temp;
-}
-
-void heapify(int arr[], int n, int i) {
+void heapify(int a[], int n, int i) {
     int largest = i;
     int left = 2 * i + 1;
     int right = 2 * i + 2;
+    int temp;
 
-    if (left < n && arr[left] > arr[largest])
-        largest = left;
-
-    if (right < n && arr[right] > arr[largest])
-        largest = right;
+    if (left < n && a[left] > a[largest]) largest = left;
+    if (right < n && a[right] > a[largest]) largest = right;
 
     if (largest != i) {
-        swap(&arr[i], &arr[largest]);
-        heapify(arr, n, largest);
+        temp = a[i]; a[i] = a[largest]; a[largest] = temp;
+        heapify(a, n, largest);
     }
 }
 
-void heapSort(int arr[], int n) {
-    for (int i = n / 2 - 1; i >= 0; i--)
-        heapify(arr, n, i);
+void heapSort(int a[], int n) {
+    int i, temp;
+    for (i = n / 2 - 1; i >= 0; i--)
+        heapify(a, n, i);
 
-    for (int i = n - 1; i > 0; i--) {
-        swap(&arr[0], &arr[i]);
-        heapify(arr, i, 0);
+    for (i = n - 1; i > 0; i--) {
+        temp = a[0]; a[0] = a[i]; a[i] = temp;
+        heapify(a, i, 0);
     }
 }
 
-int main() {
-    int n, arr[100];
-
+int main(void) {
+    int a[1000], n, i;
     printf("Enter number of elements: ");
     scanf("%d", &n);
+    printf("Enter elements: ");
+    for (i = 0; i < n; i++) scanf("%d", &a[i]);
 
-    printf("Enter %d elements:\n", n);
-    for (int i = 0; i < n; i++)
-        scanf("%d", &arr[i]);
-
-    heapSort(arr, n);
+    heapSort(a, n);
 
     printf("Sorted array: ");
-    for (int i = 0; i < n; i++)
-        printf("%d ", arr[i]);
+    for (i = 0; i < n; i++) printf("%d ", a[i]);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -79,51 +67,44 @@ int main() {
         code: String.raw`
 #include <stdio.h>
 
-void swap(int *a, int *b) {
-    int temp = *a;
-    *a = *b;
-    *b = temp;
+void swap(int *x, int *y) {
+    int temp = *x; *x = *y; *y = temp;
 }
 
-int partition(int arr[], int low, int high) {
-    int pivot = arr[high];
-    int i = low - 1;
+int partition(int a[], int low, int high) {
+    int pivot = a[high];
+    int i = low - 1, j;
 
-    for (int j = low; j < high; j++) {
-        if (arr[j] <= pivot) {
+    for (j = low; j < high; j++) {
+        if (a[j] <= pivot) {
             i++;
-            swap(&arr[i], &arr[j]);
+            swap(&a[i], &a[j]);
         }
     }
-    swap(&arr[i + 1], &arr[high]);
+    swap(&a[i + 1], &a[high]);
     return i + 1;
 }
 
-void quickSort(int arr[], int low, int high) {
+void quickSort(int a[], int low, int high) {
     if (low < high) {
-        int pi = partition(arr, low, high);
-        quickSort(arr, low, pi - 1);
-        quickSort(arr, pi + 1, high);
+        int p = partition(a, low, high);
+        quickSort(a, low, p - 1);
+        quickSort(a, p + 1, high);
     }
 }
 
-int main() {
-    int n, arr[100];
-
+int main(void) {
+    int a[1000], n, i;
     printf("Enter number of elements: ");
     scanf("%d", &n);
+    printf("Enter elements: ");
+    for (i = 0; i < n; i++) scanf("%d", &a[i]);
 
-    printf("Enter %d elements:\n", n);
-    for (int i = 0; i < n; i++)
-        scanf("%d", &arr[i]);
-
-    quickSort(arr, 0, n - 1);
+    quickSort(a, 0, n - 1);
 
     printf("Sorted array: ");
-    for (int i = 0; i < n; i++)
-        printf("%d ", arr[i]);
+    for (i = 0; i < n; i++) printf("%d ", a[i]);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -141,56 +122,42 @@ int main() {
         code: String.raw`
 #include <stdio.h>
 
-void merge(int arr[], int left, int mid, int right) {
-    int n1 = mid - left + 1;
-    int n2 = right - mid;
-    int L[100], R[100];
+void merge(int a[], int low, int mid, int high) {
+    int temp[1000];
+    int i = low, j = mid + 1, k = 0;
 
-    for (int i = 0; i < n1; i++)
-        L[i] = arr[left + i];
-    for (int j = 0; j < n2; j++)
-        R[j] = arr[mid + 1 + j];
-
-    int i = 0, j = 0, k = left;
-    while (i < n1 && j < n2) {
-        if (L[i] <= R[j])
-            arr[k++] = L[i++];
-        else
-            arr[k++] = R[j++];
+    while (i <= mid && j <= high) {
+        if (a[i] <= a[j]) temp[k++] = a[i++];
+        else temp[k++] = a[j++];
     }
+    while (i <= mid) temp[k++] = a[i++];
+    while (j <= high) temp[k++] = a[j++];
 
-    while (i < n1)
-        arr[k++] = L[i++];
-    while (j < n2)
-        arr[k++] = R[j++];
+    for (i = low, k = 0; i <= high; i++, k++)
+        a[i] = temp[k];
 }
 
-void mergeSort(int arr[], int left, int right) {
-    if (left < right) {
-        int mid = left + (right - left) / 2;
-        mergeSort(arr, left, mid);
-        mergeSort(arr, mid + 1, right);
-        merge(arr, left, mid, right);
+void mergeSort(int a[], int low, int high) {
+    if (low < high) {
+        int mid = low + (high - low) / 2;
+        mergeSort(a, low, mid);
+        mergeSort(a, mid + 1, high);
+        merge(a, low, mid, high);
     }
 }
 
-int main() {
-    int n, arr[100];
-
-    printf("Enter number of elements: ");
+int main(void) {
+    int a[1000], n, i;
+    printf("Enter number of elements (max 1000): ");
     scanf("%d", &n);
+    printf("Enter elements: ");
+    for (i = 0; i < n; i++) scanf("%d", &a[i]);
 
-    printf("Enter %d elements:\n", n);
-    for (int i = 0; i < n; i++)
-        scanf("%d", &arr[i]);
-
-    mergeSort(arr, 0, n - 1);
+    mergeSort(a, 0, n - 1);
 
     printf("Sorted array: ");
-    for (int i = 0; i < n; i++)
-        printf("%d ", arr[i]);
+    for (i = 0; i < n; i++) printf("%d ", a[i]);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -208,50 +175,53 @@ int main() {
         code: String.raw`
 #include <stdio.h>
 
-void compAndSwap(int a[], int i, int j, int dir) {
-    if ((dir == 1 && a[i] > a[j]) || (dir == 0 && a[i] < a[j])) {
-        int temp = a[i];
-        a[i] = a[j];
-        a[j] = temp;
+void compareAndSwap(int a[], int i, int j, int ascending) {
+    if ((ascending && a[i] > a[j]) || (!ascending && a[i] < a[j])) {
+        int temp = a[i]; a[i] = a[j]; a[j] = temp;
     }
 }
 
-void bitonicMerge(int a[], int low, int cnt, int dir) {
-    if (cnt > 1) {
-        int k = cnt / 2;
-        for (int i = low; i < low + k; i++)
-            compAndSwap(a, i, i + k, dir);
-        bitonicMerge(a, low, k, dir);
-        bitonicMerge(a, low + k, k, dir);
+void bitonicMerge(int a[], int low, int count, int ascending) {
+    if (count > 1) {
+        int k = count / 2, i;
+        for (i = low; i < low + k; i++)
+            compareAndSwap(a, i, i + k, ascending);
+        bitonicMerge(a, low, k, ascending);
+        bitonicMerge(a, low + k, k, ascending);
     }
 }
 
-void bitonicSort(int a[], int low, int cnt, int dir) {
-    if (cnt > 1) {
-        int k = cnt / 2;
+void bitonicSort(int a[], int low, int count, int ascending) {
+    if (count > 1) {
+        int k = count / 2;
         bitonicSort(a, low, k, 1);
         bitonicSort(a, low + k, k, 0);
-        bitonicMerge(a, low, cnt, dir);
+        bitonicMerge(a, low, count, ascending);
     }
 }
 
-int main() {
-    int n, arr[100];
+int isPowerOfTwo(int n) {
+    return n > 0 && (n & (n - 1)) == 0;
+}
 
-    printf("Enter number of elements (power of 2): ");
+int main(void) {
+    int a[1024], n, i;
+    printf("Enter number of elements (power of 2, max 1024): ");
     scanf("%d", &n);
 
-    printf("Enter %d elements:\n", n);
-    for (int i = 0; i < n; i++)
-        scanf("%d", &arr[i]);
+    if (!isPowerOfTwo(n) || n > 1024) {
+        printf("Invalid size. Number of elements must be a power of 2.\n");
+        return 1;
+    }
 
-    bitonicSort(arr, 0, n, 1);
+    printf("Enter elements: ");
+    for (i = 0; i < n; i++) scanf("%d", &a[i]);
+
+    bitonicSort(a, 0, n, 1);
 
     printf("Sorted array: ");
-    for (int i = 0; i < n; i++)
-        printf("%d ", arr[i]);
+    for (i = 0; i < n; i++) printf("%d ", a[i]);
     printf("\n");
-
     return 0;
 }
 `.trim(),
@@ -269,65 +239,51 @@ int main() {
         code: String.raw`
 #include <stdio.h>
 
-int min(int a, int b) {
-    return (a < b) ? a : b;
-}
-
-int fibonacciSearch(int arr[], int n, int key) {
-    int fibMMm2 = 0;
-    int fibMMm1 = 1;
-    int fibM = fibMMm2 + fibMMm1;
-
-    while (fibM < n) {
-        fibMMm2 = fibMMm1;
-        fibMMm1 = fibM;
-        fibM = fibMMm2 + fibMMm1;
-    }
-
+int fibonacciSearch(int a[], int n, int key) {
+    int fib2 = 0, fib1 = 1, fib = fib1 + fib2;
     int offset = -1;
 
-    while (fibM > 1) {
-        int i = min(offset + fibMMm2, n - 1);
+    while (fib < n) {
+        fib2 = fib1;
+        fib1 = fib;
+        fib = fib1 + fib2;
+    }
 
-        if (arr[i] < key) {
-            fibM = fibMMm1;
-            fibMMm1 = fibMMm2;
-            fibMMm2 = fibM - fibMMm1;
+    while (fib > 1) {
+        int i = offset + fib2;
+        if (i >= n) i = n - 1;
+
+        if (a[i] < key) {
+            fib = fib1;
+            fib1 = fib2;
+            fib2 = fib - fib1;
             offset = i;
-        } else if (arr[i] > key) {
-            fibM = fibMMm2;
-            fibMMm1 = fibMMm1 - fibMMm2;
-            fibMMm2 = fibM - fibMMm1;
+        } else if (a[i] > key) {
+            fib = fib2;
+            fib1 = fib1 - fib2;
+            fib2 = fib - fib1;
         } else {
             return i;
         }
     }
 
-    if (fibMMm1 && offset + 1 < n && arr[offset + 1] == key)
+    if (fib1 && offset + 1 < n && a[offset + 1] == key)
         return offset + 1;
-
     return -1;
 }
 
-int main() {
-    int n, key, arr[100];
-
+int main(void) {
+    int a[1000], n, key, i, result;
     printf("Enter number of elements: ");
     scanf("%d", &n);
-
-    printf("Enter %d sorted elements:\n", n);
-    for (int i = 0; i < n; i++)
-        scanf("%d", &arr[i]);
-
-    printf("Enter key to search: ");
+    printf("Enter sorted elements in ascending order: ");
+    for (i = 0; i < n; i++) scanf("%d", &a[i]);
+    printf("Enter element to search: ");
     scanf("%d", &key);
 
-    int pos = fibonacciSearch(arr, n, key);
-    if (pos != -1)
-        printf("Element found at index %d\n", pos);
-    else
-        printf("Element not found\n");
-
+    result = fibonacciSearch(a, n, key);
+    if (result == -1) printf("Element not found.\n");
+    else printf("Element found at position %d.\n", result + 1);
     return 0;
 }
 `.trim(),
@@ -345,50 +301,37 @@ int main() {
         code: String.raw`
 #include <stdio.h>
 
-int interpolationSearch(int arr[], int n, int key) {
+int interpolationSearch(int a[], int n, int key) {
     int low = 0, high = n - 1;
 
-    while (low <= high && key >= arr[low] && key <= arr[high]) {
-        if (low == high) {
-            if (arr[low] == key)
-                return low;
+    while (low <= high && key >= a[low] && key <= a[high]) {
+        if (a[low] == a[high]) {
+            if (a[low] == key) return low;
             return -1;
         }
 
-        if (arr[high] == arr[low])
-            return (arr[low] == key) ? low : -1;
+        int pos = low + (int)(((double)(high - low) /
+                  (a[high] - a[low])) * (key - a[low]));
 
-        int pos = low + ((key - arr[low]) * (high - low)) / (arr[high] - arr[low]);
-
-        if (arr[pos] == key)
-            return pos;
-        if (arr[pos] < key)
-            low = pos + 1;
-        else
-            high = pos - 1;
+        if (a[pos] == key) return pos;
+        if (a[pos] < key) low = pos + 1;
+        else high = pos - 1;
     }
     return -1;
 }
 
-int main() {
-    int n, key, arr[100];
-
+int main(void) {
+    int a[1000], n, key, i, result;
     printf("Enter number of elements: ");
     scanf("%d", &n);
-
-    printf("Enter %d sorted elements:\n", n);
-    for (int i = 0; i < n; i++)
-        scanf("%d", &arr[i]);
-
-    printf("Enter key to search: ");
+    printf("Enter sorted elements in ascending order: ");
+    for (i = 0; i < n; i++) scanf("%d", &a[i]);
+    printf("Enter element to search: ");
     scanf("%d", &key);
 
-    int pos = interpolationSearch(arr, n, key);
-    if (pos != -1)
-        printf("Element found at index %d\n", pos);
-    else
-        printf("Element not found\n");
-
+    result = interpolationSearch(a, n, key);
+    if (result == -1) printf("Element not found.\n");
+    else printf("Element found at position %d.\n", result + 1);
     return 0;
 }
 `.trim(),

@@ -52,7 +52,7 @@ const TYPES = new Set([
   'size_t',
 ]);
 
-const CONSTANTS = new Set(['NULL', 'EOF', 'MAX', 'INF', 'NO_OF_CHARS']);
+const CONSTANTS = new Set(['NULL', 'EOF', 'MAX', 'INF', 'CHAR', 'PRIME', 'BASE', 'NO_OF_CHARS']);
 
 export function tokenizeCLines(code: string): CodeToken[][] {
   const rawLines = code.split('\n');
