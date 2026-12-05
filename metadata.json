@@ -1,0 +1,8 @@
+{
+  "name": "ADS Code Library – 3CSE5",
+  "description": "Complete C program reference library for all 16 ADS laboratory questions with operation-wise executable source codes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
